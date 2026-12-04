@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同樂電子看板</title>
+<style>
+  :root{ --bg:#0e2a3b; --bg2:#14405a; --card:#fff8ea; --ink:#23323f; --accent:#f2a33a; --accent2:#3fb6a8; --muted:#7b8a96; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;color:var(--ink);cursor:none}
+  #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
+    background:radial-gradient(1200px 700px at 15% 0%,var(--bg2),var(--bg) 70%);overflow:hidden}
+
+  #header{position:absolute;left:36px;right:36px;top:0;height:112px;display:flex;align-items:center;justify-content:space-between;color:#fff}
+  #brand{display:flex;align-items:center;gap:20px}
+  #brand .mark{width:64px;height:64px;border-radius:18px;background:var(--accent);display:grid;place-items:center;font-size:38px;color:#0e2a3b;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  #brand h1{font-size:46px;letter-spacing:4px;font-weight:800}
+  #brand small{display:block;font-size:22px;opacity:.75;letter-spacing:2px;margin-top:2px}
+  #clock{text-align:right}
+  #clock .time{font-size:60px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;line-height:1}
+  #clock .date{font-size:26px;opacity:.85;margin-top:6px;letter-spacing:1px}
+
+  #photo{position:absolute;left:36px;top:120px;width:1260px;height:870px;border-radius:28px;overflow:hidden;background:#06151f;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+  .layer{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+  .layer.on{opacity:1}
+  .layer .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(36px) brightness(.55) saturate(1.2)}
+  .layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .layer.on img{animation:kb 14s ease-out forwards}
+  @keyframes kb{from{transform:scale(1)}to{transform:scale(1.045)}}
+  #caption{position:absolute;left:0;right:0;bottom:0;padding:70px 36px 26px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;transition:opacity .6s}
+  #caption .t{font-size:40px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+  #caption .d{font-size:24px;opacity:.85;margin-top:6px}
+  #counter{position:absolute;right:26px;top:22px;background:rgba(0,0,0,.45);color:#fff;font-size:22px;padding:6px 16px;border-radius:999px;font-variant-numeric:tabular-nums}
+  #photoBar{position:absolute;left:0;bottom:0;height:6px;background:var(--accent);width:0}
+  #empty{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#cfe3ee;font-size:34px;line-height:1.8;padding:0 80px}
+  #empty small{font-size:24px;opacity:.8}
+
+  .card{position:absolute;left:1320px;width:564px;border-radius:28px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.35);overflow:hidden}
+  #sloganCard{top:120px;height:380px;background:linear-gradient(145deg,#ffd27a,#f2a33a);color:#4a2a05}
+  #sloganCard .lab{position:absolute;left:30px;top:24px;font-size:24px;font-weight:800;letter-spacing:6px;opacity:.7}
+  #sloganCard .q{position:absolute;right:30px;top:30px;font-size:180px;line-height:1;font-family:Georgia,serif;opacity:.12}
+  #sloganBody{position:absolute;left:36px;right:36px;top:70px;bottom:30px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:opacity .6s,transform .6s}
+  #sloganText{font-weight:900;line-height:1.35;letter-spacing:3px;white-space:pre-line}
+  #sloganBy{margin-top:16px;font-size:24px;opacity:.7}
+  #tipCard{top:520px;height:470px}
+  #tipCard .head{display:flex;align-items:center;gap:14px;padding:26px 30px 0}
+  #tipCard .lab{font-size:24px;font-weight:800;letter-spacing:6px;color:var(--accent2)}
+  #tipTag{font-size:20px;font-weight:700;padding:4px 14px;border-radius:999px;background:var(--accent2);color:#fff}
+  #tipBody{position:absolute;left:30px;right:30px;top:84px;bottom:46px;transition:opacity .6s,transform .6s;overflow:hidden}
+  #tipTitle{text-wrap:balance;font-size:38px;font-weight:800;line-height:1.35;color:#12313f}
+  #tipText{font-size:28px;line-height:1.65;margin-top:14px;color:#3a4b57}
+  #tipSrc{position:absolute;left:30px;right:30px;bottom:14px;font-size:20px;color:var(--muted);text-align:right}
+  .fade{opacity:0!important;transform:translateY(12px)}
+  .bar{position:absolute;left:0;bottom:0;height:6px;width:0}
+  #tipBar{background:var(--accent2)} #sloganBar{background:#8a4b08}
+
+  #ticker{position:absolute;left:36px;right:36px;top:1006px;height:56px;border-radius:16px;background:rgba(255,255,255,.1);display:flex;align-items:center;overflow:hidden;color:#fff}
+  #ticker .tag{flex:none;height:100%;padding:0 26px;background:var(--accent);color:#3b2300;font-weight:900;font-size:26px;display:grid;place-items:center;letter-spacing:4px;z-index:1}
+  #tickWrap{flex:1;overflow:hidden;white-space:nowrap;position:relative;height:100%}
+  #tickText{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;font-size:28px;white-space:nowrap;will-change:transform}
+  #tickText span{padding-right:140px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="header">
+    <div id="brand"><div class="mark">同</div><div><h1 id="schoolName">同樂國小</h1><small id="subTitle">校園資訊看板</small></div></div>
+    <div id="clock"><div class="time" id="tm">--:--</div><div class="date" id="dt"></div></div>
+  </div>
+
+  <div id="photo">
+    <div class="layer" id="L0"><div class="bg"></div><img alt=""></div>
+    <div class="layer" id="L1"><div class="bg"></div><img alt=""></div>
+    <div id="empty"><div id="emptyMsg"></div></div>
+    <div id="counter"></div>
+    <div id="caption"><div class="t" id="capT"></div><div class="d" id="capD"></div></div>
+    <div id="photoBar"></div>
+  </div>
+
+  <div class="card" id="sloganCard">
+    <div class="q">“</div><div class="lab">校園標語</div>
+    <div id="sloganBody"><div id="sloganText"></div><div id="sloganBy"></div></div>
+    <div class="bar" id="sloganBar"></div>
+  </div>
+
+  <div class="card" id="tipCard">
+    <div class="head"><div class="lab">教育新知</div><div id="tipTag"></div></div>
+    <div id="tipBody"><div id="tipTitle"></div><div id="tipText"></div></div>
+    <div id="tipSrc"></div>
+    <div class="bar" id="tipBar"></div>
+  </div>
+
+  <div id="ticker"><div class="tag">公告</div><div id="tickWrap"><div id="tickText"></div></div></div>
+</div>
+
+<!-- 由 update-data.ps1 產生：照片清單（內網資料夾）＋ Google Sheet 文字內容 -->
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ───── 舞台縮放 ───── */
+const stage = $('stage');
+function fit(){
+  const s = Math.min(innerWidth/1920, innerHeight/1080);
+  stage.style.transform = `scale(${s})`;
+  stage.style.left = ((innerWidth-1920*s)/2)+'px';
+  stage.style.top = ((innerHeight-1080*s)/2)+'px';
+}
+addEventListener('resize', fit); fit();
+
+/* ───── 民國日期時間 ───── */
+const WK = ['日','一','二','三','四','五','六'];
+function tick(){
+  const d = new Date();
+  $('tm').textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  $('dt').textContent = `民國${d.getFullYear()-1911}年${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}`;
+}
+tick(); setInterval(tick, 5000);
+
+/* ───── 範例資料（找不到 data.js 時） ───── */
+function demoPhoto(i, title, c1, c2){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="1600" height="1200" fill="url(#g)"/><circle cx="1250" cy="280" r="150" fill="#fff" opacity=".25"/><text x="800" y="620" font-size="110" font-family="sans-serif" font-weight="800" fill="#fff" text-anchor="middle">活動照片示意 ${i}</text><text x="800" y="740" font-size="52" font-family="sans-serif" fill="#fff" opacity=".85" text-anchor="middle">${title}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const DEMO = {
+  config:{school:'同樂國小', sub:'校園資訊看板', photoSec:9, sloganSec:14, tipSec:22, order:'new'},
+  photos:[ {url:demoPhoto(1,'運動會大會操','#2a7de1','#1b3b8a'), caption:'運動會 大會操', ts:0, raw:true},
+           {url:demoPhoto(2,'校外教學','#2fb59a','#146b5d'), caption:'三年級校外教學', ts:0, raw:true} ],
+  content:{
+    slogans:[{text:'扶藝相承，代傳同樂',by:''},{text:'有禮貌　愛閱讀\n會思考　勇表達',by:''}],
+    tips:[{tag:'範例',title:'這是範例畫面',text:'尚未找到 data.js。請先執行 start-signage.bat，系統會掃描內網照片資料夾並從 Google Sheet 抓取文字內容。',src:'來源：範例'}],
+    notices:['這是範例畫面：請先執行 start-signage.bat 以產生 data.js。']
+  }
+};
+
+/* ───── 狀態 ───── */
+let cfg = {}, photos = [], slogans = [], tips = [], notices = [];
+let pIdx = -1, sIdx = -1, tIdx = -1;
+
+function fmtDate(ts){ if(!ts) return ''; const d=new Date(ts); return `${d.getFullYear()-1911}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`; }
+function toSrc(p){ return p.raw ? p.url : encodeURI(p.url).replace(/#/g,'%23').replace(/\?/g,'%3F'); }
+
+function apply(){
+  const S = window.SIGNAGE || DEMO;
+  const noData = !window.SIGNAGE;
+  cfg = Object.assign({school:'同樂國小', sub:'', photoSec:9, sloganSec:14, tipSec:22, order:'new'}, S.config || {});
+  $('schoolName').textContent = cfg.school; $('subTitle').textContent = cfg.sub || ''; document.title = cfg.school + ' 電子看板';
+
+  // 照片：保留目前播放位置
+  const curUrl = photos[pIdx] && photos[pIdx].url;
+  let list = (S.photos || []).slice();
+  if (cfg.order === 'shuffle'){ for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; } }
+  else list.sort((a,b)=>(b.ts||0)-(a.ts||0));
+  photos = list;
+  const k = photos.findIndex(p=>p.url===curUrl);
+  pIdx = k >= 0 ? k : -1;
+  window.__emptyHint = noData ? '' : '尚無照片<br><small>請確認 settings.json 的 photoPath，以及這台電腦能否連到內網資料夾</small>';
+
+  const C = S.content || {};
+  slogans = C.slogans || []; tips = C.tips || []; notices = C.notices || [];
+  buildTicker();
+}
+
+/* ───── 照片輪播 ───── */
+const layers = [$('L0'), $('L1')];
+let front = 1, photoTimer = null, failCount = 0;
+const photoBar = $('photoBar');
+
+function showPhoto(){
+  clearTimeout(photoTimer);
+  if (!photos.length){
+    $('empty').style.display='grid'; $('emptyMsg').innerHTML = window.__emptyHint || '尚無照片';
+    $('caption').style.opacity=0; $('counter').textContent='';
+    photoTimer = setTimeout(showPhoto, 5000); return;
+  }
+  $('empty').style.display='none';
+  pIdx = (pIdx+1) % photos.length;
+  const p = photos[pIdx], src = toSrc(p);
+  const im = new Image();
+  im.onload = () => {
+    failCount = 0;
+    const back = front ^ 1, L = layers[back];
+    L.querySelector('.bg').style.backgroundImage = `url("${src}")`;
+    const img = L.querySelector('img');
+    img.style.animation='none'; void img.offsetWidth; img.style.animation='';
+    img.src = src;
+    L.classList.add('on'); layers[front].classList.remove('on');
+    front = back;
+    $('capT').textContent = p.caption || '';
+    $('capD').textContent = fmtDate(p.ts);
+    $('caption').style.opacity = (p.caption || p.ts) ? 1 : 0;
+    $('counter').textContent = (pIdx+1) + ' / ' + photos.length;
+    photoBar.style.transition='none'; photoBar.style.width='0'; void photoBar.offsetWidth;
+    photoBar.style.transition = `width ${cfg.photoSec}s linear`; photoBar.style.width='100%';
+    photoTimer = setTimeout(showPhoto, cfg.photoSec*1000);
+  };
+  im.onerror = () => {                       // 內網暫時連不上或檔案被移除：跳下一張；全部失敗則 15 秒後再試
+    failCount++;
+    photoTimer = setTimeout(showPhoto, failCount >= photos.length ? 15000 : 400);
+    if (failCount >= photos.length) failCount = 0;
+  };
+  im.src = src;
+}
+
+/* ───── 標語／新知 ───── */
+function fitSlogan(){
+  const el = $('sloganText'); const len = el.textContent.replace(/\s/g,'').length;
+  el.style.fontSize = (len<=10?66: len<=18?56: len<=28?46: 38) + 'px';
+}
+function restartBar(id, sec){ const b=$(id); b.style.transition='none'; b.style.width='0'; void b.offsetWidth; b.style.transition=`width ${sec}s linear`; b.style.width='100%'; }
+let sTimer, tTimer;
+function nextSlogan(){
+  clearTimeout(sTimer);
+  const body = $('sloganBody');
+  if (!slogans.length){ $('sloganText').textContent='（Sheet「標語」分頁尚無內容）'; $('sloganBy').textContent=''; fitSlogan(); sTimer=setTimeout(nextSlogan,8000); return; }
+  sIdx = (sIdx+1) % slogans.length;
+  body.classList.add('fade');
+  setTimeout(()=>{
+    const s = slogans[sIdx] || slogans[0];
+    $('sloganText').textContent = /\n/.test(s.text) ? s.text : s.text.replace(/([，、；,])/g,'$1\n');
+    $('sloganBy').textContent = s.by || '';
+    fitSlogan(); body.classList.remove('fade'); restartBar('sloganBar', cfg.sloganSec);
+  }, 600);
+  sTimer = setTimeout(nextSlogan, cfg.sloganSec*1000);
+}
+function nextTip(){
+  clearTimeout(tTimer);
+  const body = $('tipBody');
+  if (!tips.length){ $('tipTag').style.display='none'; $('tipTitle').textContent='（Sheet「新知」分頁尚無內容）'; $('tipText').textContent=''; $('tipSrc').textContent=''; tTimer=setTimeout(nextTip,8000); return; }
+  tIdx = (tIdx+1) % tips.length;
+  body.classList.add('fade');
+  setTimeout(()=>{
+    const t = tips[tIdx] || tips[0], tx = t.text || '';
+    const tag = $('tipTag'); tag.textContent = t.tag || ''; tag.style.display = t.tag ? '' : 'none';
+    $('tipTitle').textContent = t.title || '';
+    const el = $('tipText'); el.textContent = tx; el.style.fontSize = (tx.length>120?24: tx.length>80?26:28) + 'px';
+    $('tipSrc').textContent = t.src || '';
+    body.classList.remove('fade'); restartBar('tipBar', cfg.tipSec);
+  }, 600);
+  tTimer = setTimeout(nextTip, cfg.tipSec*1000);
+}
+
+/* ───── 公告跑馬燈 ───── */
+let tickAnim = null, lastNotices = '';
+function buildTicker(){
+  const list = notices.length ? notices : ['目前沒有公告'];
+  const key = JSON.stringify(list); if (key === lastNotices) return; lastNotices = key;   // 內容沒變就不重啟動畫
+  const el = $('tickText'); el.innerHTML='';
+  list.forEach(t => { const s=document.createElement('span'); s.textContent='◆ '+t; el.appendChild(s); });
+  const oneW0 = el.scrollWidth, wrapW = $('tickWrap').clientWidth || 1600;
+  const base = el.innerHTML; let copies = 1;
+  while (oneW0*copies < wrapW*2 && copies < 8){ el.innerHTML += base; copies++; }
+  if (tickAnim) tickAnim.cancel();
+  tickAnim = el.animate([{transform:'translateX(0)'},{transform:`translateX(-${oneW0}px)`}], {duration:Math.max(12000, oneW0/90*1000), iterations:Infinity, easing:'linear'});
+}
+
+/* ───── 定時重新讀取 data.js（由 update-data.ps1 每幾分鐘更新） ───── */
+function reloadData(){
+  const s = document.createElement('script');
+  s.src = 'data.js?t=' + Date.now();
+  s.onload = () => { s.remove(); apply(); };
+  s.onerror = () => s.remove();
+  document.body.appendChild(s);
+}
+setInterval(reloadData, 5*60*1000);
+
+/* ───── 快捷鍵 ───── */
+addEventListener('keydown', e => {
+  if (e.key==='f'||e.key==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
+  if (e.key==='ArrowRight') showPhoto();
+  if (e.key==='r'||e.key==='R') reloadData();
+});
+
+/* ───── 啟動 ───── */
+apply(); showPhoto(); nextSlogan(); nextTip();
+setTimeout(()=>location.reload(), 6*3600*1000);   // 每 6 小時整頁重載，長時間運作更穩
+})();
+</script>
+</body>
+</html>

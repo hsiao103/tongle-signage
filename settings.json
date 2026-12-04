@@ -1,0 +1,15 @@
+{
+  "photoPath": "//NAS/school/activity-photos",
+  "layout": "flat",
+  "monthsBack": 2,
+  "maxPerActivity": 20,
+  "maxPhotos": 300,
+  "sheetApi": "",
+  "refreshMinutes": 5,
+  "school": "同樂國小",
+  "sub": "校園資訊看板",
+  "photoSec": 9,
+  "sloganSec": 14,
+  "tipSec": 22,
+  "order": "new"
+}
