@@ -10,14 +10,17 @@
  *
  * 第一次使用：填入 SHEET_ID，在編輯器選 initSheets → 執行，會建立三個分頁與範例列。
  */
-const SHEET_ID = '請貼上看板用 Google Sheet 的 ID';
+const SHEET_ID = '請貼上你的 Google Sheet ID';   // 網址 /d/ 與 /edit 中間那串
 
 function doGet() {
   try {
+    const slogans = readSlogans_(), tips = readTips_(), notices = readNotices_(), english = readEnglish_();
     return json_({
-      slogans: readSlogans_(),
-      tips:    readTips_(),
-      notices: readNotices_(),
+      slogans: slogans,
+      tips:    tips,
+      notices: notices,
+      english: english,
+      counts:  { slogans: slogans.length, tips: tips.length, notices: notices.length, english: english.length },   // 除錯用：各分頁讀到幾筆
       updated: new Date().toISOString()
     });
   } catch (err) {
@@ -29,10 +32,20 @@ function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function rows_(name) {
+/**
+ * 讀取分頁內容。第 1 列若是標題列（開頭為 headerKey）就跳過；
+ * 沒有標題列（直接從第 1 列開始填內容）也能正常讀取。
+ */
+function rows_(name, headerKey) {
   const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(name);
-  if (!sh || sh.getLastRow() < 2) return [];
-  return sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  if (!sh) return [];
+  const lastRow = sh.getLastRow();
+  if (lastRow < 1) return [];
+  const lastCol = Math.max(sh.getLastColumn(), 1);
+  const all = sh.getRange(1, 1, lastRow, lastCol).getValues();
+  const first = String(all[0][0]).trim();
+  const hasHeader = headerKey && first.indexOf(headerKey) === 0;
+  return hasHeader ? all.slice(1) : all;
 }
 
 function on_(v) {                       // 「啟用」欄：空白 = 是；N / 否 / FALSE / 0 = 停用
@@ -49,18 +62,23 @@ function expired_(v) {                  // 到期日欄：空白 = 不過期；�
 }
 
 function readSlogans_() {               // 標語 | 署名(可空) | 啟用
-  return rows_('標語').filter(function (r) { return r[0] && on_(r[2]); })
+  return rows_('標語', '標語').filter(function (r) { return r[0] && on_(r[2]); })
     .map(function (r) { return { text: String(r[0]), by: String(r[1] || '') }; });
 }
 
 function readTips_() {                  // 類別 | 標題 | 內文 | 來源 | 啟用 | 到期日
-  return rows_('新知').filter(function (r) { return r[1] && on_(r[4]) && !expired_(r[5]); })
+  return rows_('新知', '類別').filter(function (r) { return r[1] && on_(r[4]) && !expired_(r[5]); })
     .map(function (r) { return { tag: String(r[0] || ''), title: String(r[1]), text: String(r[2] || ''), src: String(r[3] || '') }; });
 }
 
 function readNotices_() {               // 公告內容 | 啟用 | 到期日
-  return rows_('公告').filter(function (r) { return r[0] && on_(r[1]) && !expired_(r[2]); })
+  return rows_('公告', '公告內容').filter(function (r) { return r[0] && on_(r[1]) && !expired_(r[2]); })
     .map(function (r) { return String(r[0]); });
+}
+
+function readEnglish_() {              // 英文 | 中文 | 情境(可空) | 啟用 | 到期日
+  return rows_('英語生活用語', '英文').filter(function (r) { return r[0] && on_(r[3]) && !expired_(r[4]); })
+    .map(function (r) { return { en: String(r[0]), zh: String(r[1] || ''), ctx: String(r[2] || '') }; });
 }
 
 function initSheets() {
@@ -68,6 +86,7 @@ function initSheets() {
   const defs = {
     '標語': { head: ['標語（可用 Alt+Enter 換行）', '署名', '啟用(空白=是，N=否)'], rows: [['扶藝相承，代傳同樂', '', ''], ['有禮貌　愛閱讀\n會思考　勇表達', '', '']] },
     '新知': { head: ['類別', '標題', '內文', '來源', '啟用(空白=是，N=否)', '到期日(可空)'], rows: [['學習小知識', '每天閱讀 15 分鐘，專注力更好', '固定的閱讀時間比一次讀很久更容易養成習慣。', '範例', '', '']] },
+    '英語生活用語': { head: ['英文', '中文', '情境', '啟用(空白=是，N=否)', '到期日(可空)'], rows: [['Good morning!', '早安！', '早上見面打招呼', '', '']] },
     '公告': { head: ['公告內容', '啟用(空白=是，N=否)', '到期日(可空)'], rows: [['本週五下午第三節全校大掃除，請同學準備抹布。', '', '']] }
   };
   Object.keys(defs).forEach(function (n) {
@@ -80,3 +99,4 @@ function initSheets() {
     }
   });
 }
+

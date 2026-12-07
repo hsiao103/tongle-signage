@@ -24,6 +24,93 @@ function Log($msg) {
 }
 
 
+# ── 公開資料（不需登入）：今日午餐（教育部校園食材登錄平臺）、在地環境（Open-Meteo）──
+function Get-TextUtf8([string]$url, [int]$sec = 30, [string]$ua = '') {
+    # 優先用 curl.exe（Windows 10 內建，強制 IPv4）：部分電腦的 IPv6 連 Cloudflare／Google 會卡住，
+    # .NET 的 Invoke-WebRequest 會一路等到逾時；curl.exe -4 則不受影響。失敗再退回 Invoke-WebRequest。
+    $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+    if (Test-Path $curl) {
+        $tmp = Join-Path $env:TEMP ('signage-' + [guid]::NewGuid().ToString('N') + '.tmp')
+        try {
+            if ($ua) { & $curl -s -4 -L --max-time $sec -A $ua -H 'Accept-Language: zh-TW,zh;q=0.9' -o $tmp $url }
+            else { & $curl -s -4 -L --max-time $sec -o $tmp $url }
+            if ($LASTEXITCODE -eq 0 -and (Test-Path $tmp) -and (Get-Item $tmp).Length -gt 0) {
+                return [IO.File]::ReadAllText($tmp, $utf8NoBom)
+            }
+        } catch {} finally { Remove-Item $tmp -Force -ErrorAction SilentlyContinue }
+    }
+    if ($ua) { $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec ([Math]::Min($sec, 20)) -UserAgent $ua }
+    else { $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec ([Math]::Min($sec, 20)) }
+    return $utf8NoBom.GetString($r.RawContentStream.ToArray())
+}
+function Get-JsonUtf8([string]$url, [int]$sec = 30) {
+    return (Get-TextUtf8 $url $sec | ConvertFrom-Json)
+}
+function Get-LunchData($cfg) {
+    $sid = [string]$cfg.lunchSchoolId
+    if (-not $sid) { return $null }
+    $base = 'https://fatraceschool.k12ea.gov.tw'
+    $day  = (Get-Date).ToString('yyyy-MM-dd')
+    $date = $day.Replace('-', '/')
+    $m = Get-JsonUtf8 ("$base/offered/meal?SchoolId=$sid&period=$day&KitchenId=all&MenuType=1")
+    if (-not $m.data -or @($m.data).Count -eq 0) { return [ordered]@{ date = $date; none = $true } }   # 假日或未供餐
+    $b = @($m.data)[0]
+    $d = Get-JsonUtf8 ("$base/dish?BatchDataId=" + $b.BatchDataId)
+    $dishes = @()
+    foreach ($x in @($d.data | Sort-Object { [int]$_.DishOrder })) {
+        if (-not $x.DishType) { continue }                          # 「調味料」沒有類別，略過
+        $dishes += [ordered]@{ type = [string]$x.DishType; name = [string]$x.DishName }
+    }
+    return [ordered]@{ date = $date; none = $false; kitchen = [string]$b.KitchenName; calorie = [string]$b.Calorie; dishes = $dishes }
+}
+function Get-ParentingData($cfg) {
+    # 親子天下「家庭與教養」頻道：沒有公開 RSS，改讀頻道頁（伺服器端直接輸出標題）。只取標題與連結。
+    $url = 'https://www.parenting.com.tw/category/11'
+    if ($cfg.parentingUrl) { $url = [string]$cfg.parentingUrl }
+    $n = 5; if ($cfg.parentingCount) { $n = [int]$cfg.parentingCount }
+    $ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+    $h = Get-TextUtf8 $url 30 $ua
+    $items = @(); $seen = @{}
+    foreach ($m in [regex]::Matches($h, '<a href="(/article/\d+)"[^>]*><p class="title">(.*?)</p>')) {
+        $href = $m.Groups[1].Value
+        if ($seen.ContainsKey($href)) { continue }
+        $seen[$href] = 1
+        $t = ([Net.WebUtility]::HtmlDecode($m.Groups[2].Value) -replace '<[^>]+>', '').Trim()
+        if (-not $t) { continue }
+        $items += [ordered]@{ title = $t; url = ('https://www.parenting.com.tw' + $href) }
+        if ($items.Count -ge $n) { break }
+    }
+    if ($items.Count -eq 0) { throw '頻道頁沒有解析到文章標題' }
+    return [ordered]@{ source = '親子天下'; updated = (Get-Date).ToString('MM/dd HH:mm'); items = $items }
+}
+function Get-EnvData($cfg) {
+    $inv = [Globalization.CultureInfo]::InvariantCulture
+    $lat = 24.74; $lon = 121.72
+    if ($cfg.envLat) { $lat = [double]$cfg.envLat }
+    if ($cfg.envLon) { $lon = [double]$cfg.envLon }
+    $la = $lat.ToString($inv); $lo = $lon.ToString($inv)
+    $w = Get-JsonUtf8 ("https://api.open-meteo.com/v1/forecast?latitude=$la&longitude=$lo&current=temperature_2m,apparent_temperature,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=Asia%2FTaipei&forecast_days=1")
+    $aqi = $null
+    try {
+        $a = Get-JsonUtf8 ("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$la&longitude=$lo&current=us_aqi&timezone=Asia%2FTaipei")
+        if ($a.current.us_aqi -ne $null) { $aqi = [int][math]::Round([double]$a.current.us_aqi) }
+    } catch {}
+    $place = '員山鄉'; if ($cfg.envPlace) { $place = [string]$cfg.envPlace }
+    return [ordered]@{
+        place   = $place
+        updated = (Get-Date).ToString('HH:mm')
+        temp    = [int][math]::Round([double]$w.current.temperature_2m)
+        feels   = [int][math]::Round([double]$w.current.apparent_temperature)
+        code    = [int]@($w.daily.weather_code)[0]
+        tmax    = [int][math]::Round([double]@($w.daily.temperature_2m_max)[0])
+        tmin    = [int][math]::Round([double]@($w.daily.temperature_2m_min)[0])
+        rain    = [int]@($w.daily.precipitation_probability_max)[0]
+        uv      = [math]::Round([double]@($w.daily.uv_index_max)[0], 1)
+        aqi     = $aqi
+    }
+}
+
+
 # ── 資料夾結構：照片根目錄／年度／日期＿活動／照片 ──
 # 年度資料夾：2026、115、115學年（含「學年」字樣時，8~12 月屬該年，1~7 月屬隔年）
 function Parse-YearFolder([string]$name) {
@@ -145,12 +232,11 @@ function Build-Data {
         try {
             $url = [string]$cfg.sheetApi
             $sep = '?'; if ($url.Contains('?')) { $sep = '&' }
-            $r = $null
-            for ($try = 1; $try -le 2 -and -not $r; $try++) {                 # Apps Script 偶爾回應慢：最多等 60 秒、失敗再試一次
-                try { $r = Invoke-WebRequest -Uri ($url + $sep + 't=' + [guid]::NewGuid().ToString('N')) -UseBasicParsing -TimeoutSec 60 }
+            $text = $null
+            for ($try = 1; $try -le 2 -and -not $text; $try++) {              # Apps Script 偶爾回應慢：最多等 60 秒、失敗再試一次
+                try { $text = Get-TextUtf8 ($url + $sep + 't=' + [guid]::NewGuid().ToString('N')) 60 }
                 catch { if ($try -ge 2) { throw }; Start-Sleep -Seconds 3 }
             }
-            $text = $utf8NoBom.GetString($r.RawContentStream.ToArray())
             $obj = $text | ConvertFrom-Json
             if ($obj.error) { throw [string]$obj.error }
             $contentJson = $text
@@ -165,6 +251,35 @@ function Build-Data {
         else { $contentJson = '{"slogans":[],"tips":[],"notices":[]}' }
     }
 
+    # ── 今日午餐／在地環境（公開資料；失敗就沿用上次）──
+    $cacheEx = Join-Path $here 'cache-extra.json'
+    $old = $null
+    if (Test-Path $cacheEx) { try { $old = [IO.File]::ReadAllText($cacheEx, $utf8NoBom) | ConvertFrom-Json } catch {} }
+    $ex = [ordered]@{}
+    try {
+        $l = Get-LunchData $cfg
+        if ($l) { $ex['lunch'] = $l; if ($l.none) { Log ('午餐：' + $l.date + ' 無供餐') } else { Log ('午餐：' + $l.date + ' ' + @($l.dishes).Count + ' 道') } }
+    } catch {
+        Log ('午餐資料讀取失敗，沿用上次：' + $_.Exception.Message)
+        if ($old -and $old.lunch) { $ex['lunch'] = $old.lunch }
+    }
+    try {
+        $ex['env'] = Get-EnvData $cfg
+        Log '在地環境已更新'
+    } catch {
+        Log ('在地環境讀取失敗，沿用上次：' + $_.Exception.Message)
+        if ($old -and $old.env) { $ex['env'] = $old.env }
+    }
+    try {
+        $ex['parenting'] = Get-ParentingData $cfg
+        Log ('家庭與教養：' + @($ex['parenting'].items).Count + ' 則')
+    } catch {
+        Log ('家庭與教養讀取失敗，沿用上次：' + $_.Exception.Message)
+        if ($old -and $old.parenting) { $ex['parenting'] = $old.parenting }
+    }
+    $extraJson = ConvertTo-Json -InputObject $ex -Compress -Depth 6
+    try { [IO.File]::WriteAllText($cacheEx, $extraJson, $utf8NoBom) } catch {}
+
     # ── 輸出 data.js ──
     $webCfg = [ordered]@{
         school    = [string]$cfg.school
@@ -172,11 +287,13 @@ function Build-Data {
         photoSec  = [int]$cfg.photoSec
         sloganSec = [int]$cfg.sloganSec
         tipSec    = [int]$cfg.tipSec
+        engSec    = [int]$cfg.engSec
+        engDaily  = [int]$cfg.engDaily
         order     = [string]$cfg.order
     }
     $cfgJson = ConvertTo-Json -InputObject $webCfg -Compress
     $stamp   = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
-    $js = 'window.SIGNAGE={"config":' + $cfgJson + ',"photos":' + $photosJson + ',"content":' + $contentJson + ',"generated":"' + $stamp + '"};'
+    $js = 'window.SIGNAGE={"config":' + $cfgJson + ',"photos":' + $photosJson + ',"content":' + $contentJson + ',"extra":' + $extraJson + ',"generated":"' + $stamp + '"};'
 
     $tmp = $dataFile + '.tmp'
     [IO.File]::WriteAllText($tmp, $js, $utf8NoBom)

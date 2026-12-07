@@ -20,7 +20,7 @@
   #clock .time{font-size:60px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;line-height:1}
   #clock .date{font-size:26px;opacity:.85;margin-top:6px;letter-spacing:1px}
 
-  #photo{position:absolute;left:36px;top:120px;width:1260px;height:870px;border-radius:28px;overflow:hidden;background:#06151f;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+  #photo{position:absolute;left:36px;top:120px;width:1020px;height:870px;border-radius:28px;overflow:hidden;background:#06151f;box-shadow:0 14px 40px rgba(0,0,0,.45)}
   .layer{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
   .layer.on{opacity:1}
   .layer .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(36px) brightness(.55) saturate(1.2)}
@@ -35,21 +35,51 @@
   #empty{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#cfe3ee;font-size:34px;line-height:1.8;padding:0 80px}
   #empty small{font-size:24px;opacity:.8}
 
-  .card{position:absolute;left:1320px;width:564px;border-radius:28px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.35);overflow:hidden}
-  #sloganCard{top:120px;height:380px;background:linear-gradient(145deg,#ffd27a,#f2a33a);color:#4a2a05}
+  .card{position:absolute;left:1076px;width:808px;border-radius:28px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.35);overflow:hidden}
+  #sloganCard{top:120px;height:190px;background:linear-gradient(145deg,#ffd27a,#f2a33a);color:#4a2a05}
   #sloganCard .lab{position:absolute;left:30px;top:24px;font-size:24px;font-weight:800;letter-spacing:6px;opacity:.7}
-  #sloganCard .q{position:absolute;right:30px;top:30px;font-size:180px;line-height:1;font-family:Georgia,serif;opacity:.12}
-  #sloganBody{position:absolute;left:36px;right:36px;top:70px;bottom:30px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:opacity .6s,transform .6s}
+  #sloganCard .q{position:absolute;right:30px;top:14px;font-size:130px;line-height:1;font-family:Georgia,serif;opacity:.12}
+  #sloganBody{position:absolute;left:36px;right:36px;top:50px;bottom:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:opacity .6s,transform .6s}
   #sloganText{font-weight:900;line-height:1.35;letter-spacing:3px;white-space:pre-line}
-  #sloganBy{margin-top:16px;font-size:24px;opacity:.7}
-  #tipCard{top:520px;height:470px}
-  #tipCard .head{display:flex;align-items:center;gap:14px;padding:26px 30px 0}
+  #sloganBy{margin-top:8px;font-size:22px;opacity:.7}
+  #tipCard{top:642px;height:232px}
+  #tipCard .head{display:flex;align-items:center;gap:14px;padding:16px 30px 0}
   #tipCard .lab{font-size:24px;font-weight:800;letter-spacing:6px;color:var(--accent2)}
-  #tipTag{font-size:20px;font-weight:700;padding:4px 14px;border-radius:999px;background:var(--accent2);color:#fff}
-  #tipBody{position:absolute;left:30px;right:30px;top:84px;bottom:46px;transition:opacity .6s,transform .6s;overflow:hidden}
-  #tipTitle{text-wrap:balance;font-size:38px;font-weight:800;line-height:1.35;color:#12313f}
-  #tipText{font-size:28px;line-height:1.65;margin-top:14px;color:#3a4b57}
-  #tipSrc{position:absolute;left:30px;right:30px;bottom:14px;font-size:20px;color:var(--muted);text-align:right}
+  #tipTag{font-size:18px;font-weight:700;padding:3px 12px;border-radius:999px;background:var(--accent2);color:#fff}
+  #famList{position:absolute;left:30px;right:30px;top:58px;bottom:22px;display:flex;flex-direction:column;justify-content:space-evenly;transition:opacity .6s}
+  .fam{display:flex;align-items:center;gap:14px}
+  .fam .no{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent2);color:#fff;font-size:18px;font-weight:800;display:grid;place-items:center}
+  .fam .ft{font-size:24px;font-weight:700;color:#12313f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tipSrc{position:absolute;right:30px;top:26px;font-size:17px;color:var(--muted);text-align:right}
+  #engCard{top:890px;height:96px;background:linear-gradient(145deg,#e9f4ff,#cfe6fb);color:#12313f}
+  #engCard .lab{position:absolute;left:28px;top:14px;font-size:22px;font-weight:800;letter-spacing:4px;color:#1f5f9e}
+  #engCard .ctx{position:absolute;left:28px;bottom:14px;font-size:18px;color:#3a6a94;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #engBody{position:absolute;left:190px;right:26px;top:8px;bottom:12px;display:flex;flex-direction:column;justify-content:center;transition:opacity .6s,transform .6s}
+  #engEn{font-size:32px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #engZh{font-size:22px;color:#3a4b57;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #engBar{background:#1f5f9e}
+
+  #lunchCard{left:1076px;top:326px;width:500px;height:300px}
+  #envCard{left:1592px;top:326px;width:292px;height:300px}
+  .chead{display:flex;align-items:center;gap:12px;padding:18px 26px 0}
+  .chead .lab{font-size:24px;font-weight:800;letter-spacing:6px;color:#c9701a}
+  .chead .chip{font-size:20px;font-weight:700;padding:3px 12px;border-radius:999px;background:#c9701a;color:#fff}
+  #lunchList{position:absolute;left:26px;right:26px;top:62px;bottom:46px;display:flex;flex-direction:column;justify-content:space-evenly}
+  .dish{display:flex;align-items:center;gap:16px}
+  .dish .dt{flex:none;width:76px;text-align:center;font-size:20px;font-weight:700;padding:3px 0;border-radius:10px;background:#fde7c4;color:#8a4b08}
+  .dish .dn{font-size:32px;font-weight:800;color:#23323f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lunchList.dense .dish .dn{font-size:22px} #lunchList.dense .dish .dt{font-size:17px;padding:1px 0}
+  #lunchList .none{font-size:34px;font-weight:800;color:var(--muted);text-align:center}
+  #lunchFoot{position:absolute;left:26px;right:26px;bottom:10px;font-size:20px;color:var(--muted);text-align:right}
+  #envCard .chead .lab{color:#2a8f84} #envCard .chead .chip{background:#2a8f84}
+  #envTop{position:absolute;left:26px;right:26px;top:56px;height:70px;display:flex;align-items:center;gap:14px}
+  #envTemp{font-size:54px;font-weight:900;line-height:1;color:#12313f;font-variant-numeric:tabular-nums}
+  #envWx{font-size:24px;font-weight:800;color:#3a4b57;line-height:1.35;white-space:pre-line}
+  #envRows{position:absolute;left:26px;right:26px;top:130px;bottom:36px;display:flex;flex-direction:column;justify-content:space-evenly}
+  .er{display:flex;align-items:baseline;justify-content:space-between}
+  .er .k{font-size:20px;color:var(--muted)} .er .v{font-size:25px;font-weight:800;color:#12313f}
+  .er .v small{font-size:20px;font-weight:700;margin-left:6px}
+  #envFoot{position:absolute;left:26px;right:26px;bottom:8px;font-size:15px;color:var(--muted);text-align:right}
   .fade{opacity:0!important;transform:translateY(12px)}
   .bar{position:absolute;left:0;bottom:0;height:6px;width:0}
   #tipBar{background:var(--accent2)} #sloganBar{background:#8a4b08}
@@ -59,6 +89,28 @@
   #tickWrap{flex:1;overflow:hidden;white-space:nowrap;position:relative;height:100%}
   #tickText{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;font-size:28px;white-space:nowrap;will-change:transform}
   #tickText span{padding-right:140px}
+
+  /* ───── 設定（齒輪） ───── */
+  body.showcur, body.showcur *{cursor:default !important}
+  #gear{position:absolute;left:1000px;top:34px;width:44px;height:44px;border-radius:50%;z-index:50;display:grid;place-items:center;
+    color:#fff;background:rgba(255,255,255,.08);opacity:.18;transition:opacity .3s;font-size:0}
+  #gear svg{width:26px;height:26px}
+  body.showcur #gear{opacity:.85;cursor:pointer !important}
+  #setMask{position:absolute;inset:0;background:rgba(5,15,22,.72);z-index:60;display:none;align-items:center;justify-content:center}
+  #setMask.on{display:flex}
+  #setBox{width:760px;max-height:960px;overflow:auto;background:#fff8ea;border-radius:28px;padding:34px 44px;box-shadow:0 20px 60px rgba(0,0,0,.5);font-size:24px}
+  #setBox h2{font-size:34px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  #setBox h2 button{font-size:30px;background:none;border:0;color:#7b8a96;cursor:pointer}
+  #setBox .sub{font-size:18px;color:#7b8a96;margin-bottom:18px}
+  .srow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px dashed #e2d6bd}
+  .srow label{flex:1}.srow label small{display:block;font-size:16px;color:#7b8a96}
+  .srow input[type=number],.srow select{width:150px;font-size:26px;padding:6px 10px;border:2px solid #d9c9a6;border-radius:10px;background:#fff;text-align:center}
+  .srow input[type=checkbox]{width:34px;height:34px}
+  #setInfo{font-size:17px;color:#566673;margin:14px 0;line-height:1.7}
+  .sbtns{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+  .sbtns button{font-size:24px;font-weight:700;padding:12px 24px;border-radius:14px;border:0;cursor:pointer;background:#e9dfc8;color:#23323f}
+  .sbtns button.pri{background:var(--accent);color:#0e2a3b}
+  #setMsg{font-size:18px;color:#2a8a7f;min-height:26px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -83,12 +135,46 @@
     <div class="bar" id="sloganBar"></div>
   </div>
 
-  <div class="card" id="tipCard">
-    <div class="head"><div class="lab">教育新知</div><div id="tipTag"></div></div>
-    <div id="tipBody"><div id="tipTitle"></div><div id="tipText"></div></div>
-    <div id="tipSrc"></div>
-    <div class="bar" id="tipBar"></div>
+  <div class="card" id="lunchCard">
+    <div class="chead"><div class="lab">今日午餐</div><div class="chip">國小部</div></div>
+    <div id="lunchList"></div>
+    <div id="lunchFoot"></div>
   </div>
+
+  <div class="card" id="envCard">
+    <div class="chead"><div class="lab">在地環境</div><div class="chip" id="envPlace">員山鄉</div></div>
+    <div id="envTop"><div id="envTemp">--</div><div id="envWx"></div></div>
+    <div id="envRows"></div>
+    <div id="envFoot"></div>
+  </div>
+
+  <div class="card" id="tipCard">
+    <div class="head"><div class="lab">家庭與教養</div><div id="tipTag">親子天下</div></div>
+    <div id="famList"></div>
+    <div id="tipSrc"></div>
+  </div>
+
+  <div class="card" id="engCard">
+    <div class="lab">生活英文</div><div class="ctx" id="engCtx"></div>
+    <div id="engBody"><div id="engEn"></div><div id="engZh"></div></div>
+    <div class="bar" id="engBar"></div>
+  </div>
+
+
+  <div id="gear" title="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+  <div id="setMask"><div id="setBox">
+    <h2>⚙ 看板設定<button id="setX">✕</button></h2>
+    <div class="sub">只存在這台看板電腦，按「儲存並套用」立即生效</div>
+    <div class="srow"><label>照片每張停留（秒）<small>3～120</small></label><input type="number" id="sPhoto" min="3" max="120"></div>
+    <div class="srow"><label>標語換句（秒）<small>5～120</small></label><input type="number" id="sSlogan" min="5" max="120"></div>
+    <div class="srow"><label>生活英文換句（秒）<small>5～60</small></label><input type="number" id="sEngSec" min="5" max="60"></div>
+    <div class="srow"><label>每天出現幾句英文<small>1～100，從 Sheet 題庫每日隨機挑</small></label><input type="number" id="sEngDaily" min="1" max="100"></div>
+    <div class="srow"><label>顯示生活英文</label><input type="checkbox" id="sEngOn"></div>
+    <div class="srow"><label>照片順序</label><select id="sOrder"><option value="new">新到舊</option><option value="shuffle">隨機</option></select></div>
+    <div id="setInfo"></div>
+    <div class="sbtns"><button class="pri" id="sSave">儲存並套用</button><button id="sReload">立即更新資料</button><button id="sReset">恢復預設</button><button id="sPage">重新整理頁面</button></div>
+    <div id="setMsg"></div>
+  </div></div>
 
   <div id="ticker"><div class="tag">公告</div><div id="tickWrap"><div id="tickText"></div></div></div>
 </div>
@@ -128,24 +214,33 @@ const DEMO = {
   config:{school:'同樂國小', sub:'校園資訊看板', photoSec:9, sloganSec:14, tipSec:22, order:'new'},
   photos:[ {url:demoPhoto(1,'運動會大會操','#2a7de1','#1b3b8a'), caption:'運動會 大會操', ts:0, raw:true},
            {url:demoPhoto(2,'校外教學','#2fb59a','#146b5d'), caption:'三年級校外教學', ts:0, raw:true} ],
+  extra:{
+    lunch:{date:todayStr(), none:false, kitchen:'示意', calorie:'700', dishes:[{type:'主食',name:'白飯'},{type:'主菜',name:'紅燒豬腳'},{type:'副菜',name:'玉米炒蛋'},{type:'蔬菜',name:'炒土白菜'},{type:'湯品',name:'紫米紅豆露'}]},
+    env:{place:'員山鄉', updated:'--:--', temp:25, feels:27, code:3, tmax:27, tmin:19, rain:60, uv:4.3, aqi:60},
+    parenting:{source:'親子天下', updated:'12/07 08:00', items:[{title:'AI 秒給答案，孩子更快放棄？哈佛指南讓孩子願意「再試一次」',url:''},{title:'手機、平板取代不了！玩拼圖可以培養4能力，2歲就能開始',url:''},{title:'臺師大副校長陳學志：快樂是本事，爸媽先練「01234」',url:''},{title:'追星是浪費時間？從BTS到初音，孩子從偶像找的其實是「彼此」',url:''},{title:'AI 時代下，孩子一定要學的，是找人一起把事情做成',url:''}]}
+  },
   content:{
     slogans:[{text:'扶藝相承，代傳同樂',by:''},{text:'有禮貌　愛閱讀\n會思考　勇表達',by:''}],
     tips:[{tag:'範例',title:'這是範例畫面',text:'尚未找到 data.js。請先執行 start-signage.bat，系統會掃描內網照片資料夾並從 Google Sheet 抓取文字內容。',src:'來源：範例'}],
+    english:[{en:'May I go to the restroom?',zh:'我可以去上廁所嗎？',ctx:'上課時詢問老師'},{en:'Thank you very much.',zh:'非常謝謝你。',ctx:'表達感謝'}],
     notices:['這是範例畫面：請先執行 start-signage.bat 以產生 data.js。']
   }
 };
 
 /* ───── 狀態 ───── */
-let cfg = {}, photos = [], slogans = [], tips = [], notices = [];
+let cfg = {}, photos = [], slogans = [], tips = [], notices = [], english = [], extra = {};
 let pIdx = -1, sIdx = -1, tIdx = -1;
 
 function fmtDate(ts){ if(!ts) return ''; const d=new Date(ts); return `${d.getFullYear()-1911}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`; }
 function toSrc(p){ return p.raw ? p.url : encodeURI(p.url).replace(/#/g,'%23').replace(/\?/g,'%3F'); }
 
+const UKEY='signageUserCfg';
+function userCfg(){ try{ return JSON.parse(localStorage.getItem(UKEY)||'{}')||{}; }catch(e){ return {}; } }
 function apply(){
   const S = window.SIGNAGE || DEMO;
   const noData = !window.SIGNAGE;
   cfg = Object.assign({school:'同樂國小', sub:'', photoSec:9, sloganSec:14, tipSec:22, order:'new'}, S.config || {});
+  Object.assign(cfg, userCfg());
   $('schoolName').textContent = cfg.school; $('subTitle').textContent = cfg.sub || ''; document.title = cfg.school + ' 電子看板';
 
   // 照片：保留目前播放位置
@@ -159,7 +254,8 @@ function apply(){
   window.__emptyHint = noData ? '' : '尚無照片<br><small>請確認 settings.json 的 photoPath，以及這台電腦能否連到內網資料夾</small>';
 
   const C = S.content || {};
-  slogans = C.slogans || []; tips = C.tips || []; notices = C.notices || [];
+  slogans = C.slogans || []; tips = C.tips || []; notices = C.notices || []; english = C.english || [];
+  extra = S.extra || {}; renderLunch(); renderEnv(); renderFam(); if (!engStarted){ engStarted = true; nextEng(); }
   buildTicker();
 }
 
@@ -206,11 +302,13 @@ function showPhoto(){
 
 /* ───── 標語／新知 ───── */
 function fitSlogan(){
-  const el = $('sloganText'); const len = el.textContent.replace(/\s/g,'').length;
-  el.style.fontSize = (len<=10?66: len<=18?56: len<=28?46: 38) + 'px';
+  const el = $('sloganText'); const rows = el.textContent.split('\n');
+  const maxLen = Math.max(1, ...rows.map(s=>s.replace(/\s/g,'').length));
+  let fs = Math.min(66, Math.floor(122/(rows.length*1.35)), Math.floor(736/maxLen) - 3);
+  el.style.fontSize = Math.max(28, fs) + 'px';
 }
 function restartBar(id, sec){ const b=$(id); b.style.transition='none'; b.style.width='0'; void b.offsetWidth; b.style.transition=`width ${sec}s linear`; b.style.width='100%'; }
-let sTimer, tTimer;
+let sTimer;
 function nextSlogan(){
   clearTimeout(sTimer);
   const body = $('sloganBody');
@@ -225,22 +323,91 @@ function nextSlogan(){
   }, 600);
   sTimer = setTimeout(nextSlogan, cfg.sloganSec*1000);
 }
-function nextTip(){
-  clearTimeout(tTimer);
-  const body = $('tipBody');
-  if (!tips.length){ $('tipTag').style.display='none'; $('tipTitle').textContent='（Sheet「新知」分頁尚無內容）'; $('tipText').textContent=''; $('tipSrc').textContent=''; tTimer=setTimeout(nextTip,8000); return; }
-  tIdx = (tIdx+1) % tips.length;
+function renderFam(){
+  const box = $('famList'), P = extra.parenting;
+  let items = (P && P.items && P.items.length) ? P.items.slice(0,5) : [];
+  let src = P && items.length ? '來源：' + (P.source||'親子天下') + (P.updated ? '　更新 ' + P.updated : '') : '';
+  if (!items.length && tips.length){ items = tips.slice(0,5).map(t=>({title:t.title})); src = '來源：校內提供'; }   // 抓不到時退回 Sheet「新知」
+  box.innerHTML = '';
+  if (!items.length){ const d=document.createElement('div'); d.className='ft'; d.style.color='var(--muted)'; d.textContent='資料更新中…'; box.appendChild(d); }
+  items.forEach((x,i) => {
+    const r=document.createElement('div'); r.className='fam';
+    const n=document.createElement('span'); n.className='no'; n.textContent=String(i+1);
+    const t=document.createElement('span'); t.className='ft'; t.textContent=x.title||'';
+    r.appendChild(n); r.appendChild(t); box.appendChild(r);
+  });
+  $('tipSrc').textContent = src;
+}
+let engStarted = false, eTimer, eIdx = -1, engPool = [], engKey = '';
+function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// 每天「隨機」挑 engDaily 句：先用固定種子把整份題庫洗牌一次，再依日期往後取，所以同一天內容固定、整份題庫輪完前不會重複
+function pickDaily(){
+  const n = english.length, per = Math.min(cfg.engDaily > 0 ? cfg.engDaily : 10, n);
+  const d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+  const key = day + ':' + n + ':' + per;
+  if (key === engKey) return; engKey = key;
+  const idx = english.map((_,i)=>i), rnd = mulberry(20261207);
+  for (let i=n-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  const start = (day*per) % n;
+  engPool = []; for (let k=0;k<per;k++) engPool.push(english[idx[(start+k)%n]]);
+  eIdx = -1;
+}
+function nextEng(){
+  clearTimeout(eTimer);
+  const sec = cfg.engSec > 0 ? cfg.engSec : 12, body = $('engBody');
+  if (!english.length || cfg.engOn === false){ $('engCard').style.display='none'; eTimer=setTimeout(nextEng,30000); return; }
+  $('engCard').style.display='';
+  pickDaily();
+  eIdx = (eIdx+1) % engPool.length;
   body.classList.add('fade');
   setTimeout(()=>{
-    const t = tips[tIdx] || tips[0], tx = t.text || '';
-    const tag = $('tipTag'); tag.textContent = t.tag || ''; tag.style.display = t.tag ? '' : 'none';
-    $('tipTitle').textContent = t.title || '';
-    const el = $('tipText'); el.textContent = tx; el.style.fontSize = (tx.length>120?24: tx.length>80?26:28) + 'px';
-    $('tipSrc').textContent = t.src || '';
-    body.classList.remove('fade'); restartBar('tipBar', cfg.tipSec);
+    const e = engPool[eIdx] || engPool[0];
+    $('engEn').textContent = e.en || ''; $('engZh').textContent = e.zh || ''; $('engCtx').textContent = e.ctx || '';
+    body.classList.remove('fade'); restartBar('engBar', sec);
   }, 600);
-  tTimer = setTimeout(nextTip, cfg.tipSec*1000);
+  eTimer = setTimeout(nextEng, sec*1000);
 }
+
+/* ───── 今日午餐／在地環境 ───── */
+function todayStr(){ const d=new Date(); return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0'); }
+function renderLunch(){
+  const L = extra.lunch, box = $('lunchList'), foot = $('lunchFoot');
+  box.innerHTML = ''; box.classList.remove('dense'); foot.textContent = '';
+  const none = msg => { const d=document.createElement('div'); d.className='none'; d.textContent=msg; box.appendChild(d); };
+  if (!L || L.date !== todayStr()){ none('午餐資料更新中…'); return; }
+  if (L.none || !L.dishes || !L.dishes.length){ none('今日無供餐'); return; }
+  if (L.dishes.length > 4) box.classList.add('dense');
+  L.dishes.forEach(x => {
+    const r=document.createElement('div'); r.className='dish';
+    const t=document.createElement('span'); t.className='dt'; t.textContent=x.type||'';
+    const n=document.createElement('span'); n.className='dn'; n.textContent=x.name||'';
+    r.appendChild(t); r.appendChild(n); box.appendChild(r);
+  });
+  foot.textContent = (L.calorie ? '熱量 '+L.calorie+' 大卡' : '') + (L.kitchen ? (L.calorie?'　':'') + '供餐：'+L.kitchen : '');
+}
+const WMO = {0:'晴朗',1:'大致晴朗',2:'多雲時晴',3:'陰天',45:'有霧',48:'有霧',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',56:'凍雨',57:'凍雨',61:'小雨',63:'下雨',65:'大雨',66:'凍雨',67:'凍雨',80:'陣雨',81:'陣雨',82:'大陣雨',95:'雷雨',96:'雷雨',99:'雷雨'};
+function uvLevel(v){ return v<3?['低量','#2e9e5b'] : v<6?['中量','#b58900'] : v<8?['高量','#e07b1a'] : v<11?['過量','#d33f3f'] : ['危險','#8e3fb0']; }
+function aqiLevel(v){ return v<=50?['良好','#2e9e5b'] : v<=100?['普通','#b58900'] : v<=150?['敏感族群注意','#e07b1a'] : v<=200?['不健康','#d33f3f'] : ['非常不健康','#8e3fb0']; }
+function renderEnv(){
+  const E = extra.env, rows = $('envRows'); rows.innerHTML = '';
+  if (!E){ $('envTemp').textContent='--'; $('envWx').textContent='資料更新中…'; $('envFoot').textContent=''; return; }
+  $('envPlace').textContent = E.place || '';
+  $('envTemp').textContent = (E.temp==null ? '--' : E.temp+'°');
+  $('envWx').textContent = (WMO[E.code] || '') + (E.tmax!=null && E.tmin!=null ? '\n'+E.tmin+'～'+E.tmax+'°' : '');
+  const add = (k, v, lv) => {
+    const r=document.createElement('div'); r.className='er';
+    const a=document.createElement('span'); a.className='k'; a.textContent=k;
+    const b=document.createElement('span'); b.className='v'; b.textContent=v;
+    if (lv){ const s=document.createElement('small'); s.textContent=lv[0]; s.style.color=lv[1]; b.appendChild(s); }
+    r.appendChild(a); r.appendChild(b); rows.appendChild(r);
+  };
+  add('體感', E.feels==null ? '--' : E.feels+'°C');
+  add('降雨機率', E.rain==null ? '--' : E.rain+'%');
+  add('紫外線', E.uv==null ? '--' : String(E.uv), E.uv==null ? null : uvLevel(E.uv));
+  add('空氣品質', E.aqi==null ? '--' : String(E.aqi), E.aqi==null ? null : aqiLevel(E.aqi));
+  $('envFoot').textContent = (E.updated ? '更新 '+E.updated+'　' : '') + '資料：Open-Meteo';
+}
+setInterval(()=>{ renderLunch(); }, 60*1000);
 
 /* ───── 公告跑馬燈 ───── */
 let tickAnim = null, lastNotices = '';
@@ -268,13 +435,45 @@ setInterval(reloadData, 5*60*1000);
 
 /* ───── 快捷鍵 ───── */
 addEventListener('keydown', e => {
+  if ($('setMask').classList.contains('on')) return;
   if (e.key==='f'||e.key==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
   if (e.key==='ArrowRight') showPhoto();
   if (e.key==='r'||e.key==='R') reloadData();
 });
 
+
+/* ───── 設定面板（齒輪） ───── */
+(function(){
+  const num=(id,d,lo,hi)=>{ let v=parseInt($(id).value,10); if(!(v>0)) v=d; return Math.min(hi,Math.max(lo,v)); };
+  function fill(){
+    $('sPhoto').value=cfg.photoSec||9; $('sSlogan').value=cfg.sloganSec||14;
+    $('sEngSec').value=cfg.engSec>0?cfg.engSec:12; $('sEngDaily').value=cfg.engDaily>0?cfg.engDaily:10;
+    $('sEngOn').checked = cfg.engOn!==false; $('sOrder').value=cfg.order||'new';
+    const S=window.SIGNAGE||{};
+    $('setInfo').innerHTML = '資料時間：'+(S.generated||'—')+'<br>照片 '+photos.length+' 張　標語 '+slogans.length+' 則　英文題庫 '+english.length+' 句（今日 '+engPool.length+' 句）'+(english.length?'':'<br><b>※ 尚未讀到英文題庫：請確認 Apps Script 已部署新版本</b>');
+    $('setMsg').textContent='';
+  }
+  function open(){ fill(); $('setMask').classList.add('on'); }
+  function close(){ $('setMask').classList.remove('on'); }
+  $('gear').onclick=open; $('setX').onclick=close;
+  $('setMask').addEventListener('click',e=>{ if(e.target===$('setMask')) close(); });
+  $('sSave').onclick=()=>{
+    const u={ photoSec:num('sPhoto',9,3,120), sloganSec:num('sSlogan',14,5,120), engSec:num('sEngSec',12,5,60), engDaily:num('sEngDaily',10,1,100),
+              engOn:$('sEngOn').checked, order:$('sOrder').value };
+    try{ localStorage.setItem(UKEY, JSON.stringify(u)); }catch(e){ $('setMsg').textContent='無法儲存（瀏覽器禁止）'; return; }
+    engKey=''; apply(); showPhoto(); nextSlogan(); nextEng();
+    fill(); $('setMsg').textContent='已儲存並套用 ✓';
+  };
+  $('sReset').onclick=()=>{ try{ localStorage.removeItem(UKEY); }catch(e){} engKey=''; apply(); nextEng(); fill(); $('setMsg').textContent='已恢復預設 ✓'; };
+  $('sReload').onclick=()=>{ reloadData(); $('setMsg').textContent='已重新讀取資料，約 1～2 秒後更新'; setTimeout(fill,1500); };
+  $('sPage').onclick=()=>location.reload();
+  // 滑鼠移動時顯示游標與齒輪，3 秒沒動作就隱藏
+  let ct; addEventListener('mousemove',()=>{ document.body.classList.add('showcur'); clearTimeout(ct); ct=setTimeout(()=>{ if(!$('setMask').classList.contains('on')) document.body.classList.remove('showcur'); },3000); });
+  addEventListener('keydown',e=>{ if(e.key==='Escape') close(); if((e.key==='s'||e.key==='S') && !$('setMask').classList.contains('on')) open(); });
+})();
+
 /* ───── 啟動 ───── */
-apply(); showPhoto(); nextSlogan(); nextTip();
+apply(); showPhoto(); nextSlogan();
 setTimeout(()=>location.reload(), 6*3600*1000);   // 每 6 小時整頁重載，長時間運作更穩
 })();
 </script>
