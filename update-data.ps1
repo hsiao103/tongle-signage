@@ -270,6 +270,7 @@ function Build-Data {
         Log ('在地環境讀取失敗，沿用上次：' + $_.Exception.Message)
         if ($old -and $old.env) { $ex['env'] = $old.env }
     }
+    if ($cfg.parentingOn -eq $true) {
     try {
         $ex['parenting'] = Get-ParentingData $cfg
         Log ('家庭與教養：' + @($ex['parenting'].items).Count + ' 則')
@@ -277,6 +278,7 @@ function Build-Data {
         Log ('家庭與教養讀取失敗，沿用上次：' + $_.Exception.Message)
         if ($old -and $old.parenting) { $ex['parenting'] = $old.parenting }
     }
+    }   # parentingOn
     $extraJson = ConvertTo-Json -InputObject $ex -Compress -Depth 6
     try { [IO.File]::WriteAllText($cacheEx, $extraJson, $utf8NoBom) } catch {}
 
