@@ -169,6 +169,7 @@
     <div class="srow"><label>標語換句（秒）<small>5～120</small></label><input type="number" id="sSlogan" min="5" max="120"></div>
     <div class="srow"><label>生活英文換句（秒）<small>5～60</small></label><input type="number" id="sEngSec" min="5" max="60"></div>
     <div class="srow"><label>每天出現幾句英文<small>1～100，從 Sheet 題庫每日隨機挑</small></label><input type="number" id="sEngDaily" min="1" max="100"></div>
+    <div class="srow"><label>跑馬燈速度（像素／秒）<small>30～250，數字越大越快，預設 90</small></label><input type="number" id="sTick" min="30" max="250"></div>
     <div class="srow"><label>顯示生活英文</label><input type="checkbox" id="sEngOn"></div>
     <div class="srow"><label>照片順序</label><select id="sOrder"><option value="new">新到舊</option><option value="shuffle">隨機</option></select></div>
     <div id="setInfo"></div>
@@ -413,14 +414,15 @@ setInterval(()=>{ renderLunch(); }, 60*1000);
 let tickAnim = null, lastNotices = '';
 function buildTicker(){
   const list = notices.length ? notices : ['目前沒有公告'];
-  const key = JSON.stringify(list); if (key === lastNotices) return; lastNotices = key;   // 內容沒變就不重啟動畫
+  const spd = cfg.tickSpeed > 0 ? cfg.tickSpeed : 90;
+  const key = JSON.stringify(list) + '|' + spd; if (key === lastNotices) return; lastNotices = key;   // 內容沒變就不重啟動畫
   const el = $('tickText'); el.innerHTML='';
   list.forEach(t => { const s=document.createElement('span'); s.textContent='◆ '+t; el.appendChild(s); });
   const oneW0 = el.scrollWidth, wrapW = $('tickWrap').clientWidth || 1600;
   const base = el.innerHTML; let copies = 1;
   while (oneW0*copies < wrapW*2 && copies < 8){ el.innerHTML += base; copies++; }
   if (tickAnim) tickAnim.cancel();
-  tickAnim = el.animate([{transform:'translateX(0)'},{transform:`translateX(-${oneW0}px)`}], {duration:Math.max(12000, oneW0/90*1000), iterations:Infinity, easing:'linear'});
+  tickAnim = el.animate([{transform:'translateX(0)'},{transform:`translateX(-${oneW0}px)`}], {duration:Math.max(6000, oneW0/spd*1000), iterations:Infinity, easing:'linear'});
 }
 
 /* ───── 定時重新讀取 data.js（由 update-data.ps1 每幾分鐘更新） ───── */
@@ -448,7 +450,7 @@ addEventListener('keydown', e => {
   function fill(){
     $('sPhoto').value=cfg.photoSec||9; $('sSlogan').value=cfg.sloganSec||14;
     $('sEngSec').value=cfg.engSec>0?cfg.engSec:12; $('sEngDaily').value=cfg.engDaily>0?cfg.engDaily:10;
-    $('sEngOn').checked = cfg.engOn!==false; $('sOrder').value=cfg.order||'new';
+    $('sTick').value=cfg.tickSpeed>0?cfg.tickSpeed:90; $('sEngOn').checked = cfg.engOn!==false; $('sOrder').value=cfg.order||'new';
     const S=window.SIGNAGE||{};
     $('setInfo').innerHTML = '資料時間：'+(S.generated||'—')+'<br>照片 '+photos.length+' 張　標語 '+slogans.length+' 則　英文題庫 '+english.length+' 句（今日 '+engPool.length+' 句）'+(english.length?'':'<br><b>※ 尚未讀到英文題庫：請確認 Apps Script 已部署新版本</b>');
     $('setMsg').textContent='';
@@ -459,12 +461,12 @@ addEventListener('keydown', e => {
   $('setMask').addEventListener('click',e=>{ if(e.target===$('setMask')) close(); });
   $('sSave').onclick=()=>{
     const u={ photoSec:num('sPhoto',9,3,120), sloganSec:num('sSlogan',14,5,120), engSec:num('sEngSec',12,5,60), engDaily:num('sEngDaily',10,1,100),
-              engOn:$('sEngOn').checked, order:$('sOrder').value };
+              tickSpeed:num('sTick',90,30,250), engOn:$('sEngOn').checked, order:$('sOrder').value };
     try{ localStorage.setItem(UKEY, JSON.stringify(u)); }catch(e){ $('setMsg').textContent='無法儲存（瀏覽器禁止）'; return; }
-    engKey=''; apply(); showPhoto(); nextSlogan(); nextEng();
+    engKey=''; apply(); buildTicker(); showPhoto(); nextSlogan(); nextEng();
     fill(); $('setMsg').textContent='已儲存並套用 ✓';
   };
-  $('sReset').onclick=()=>{ try{ localStorage.removeItem(UKEY); }catch(e){} engKey=''; apply(); nextEng(); fill(); $('setMsg').textContent='已恢復預設 ✓'; };
+  $('sReset').onclick=()=>{ try{ localStorage.removeItem(UKEY); }catch(e){} engKey=''; apply(); buildTicker(); nextEng(); fill(); $('setMsg').textContent='已恢復預設 ✓'; };
   $('sReload').onclick=()=>{ reloadData(); $('setMsg').textContent='已重新讀取資料，約 1～2 秒後更新'; setTimeout(fill,1500); };
   $('sPage').onclick=()=>location.reload();
   // 滑鼠移動時顯示游標與齒輪，3 秒沒動作就隱藏
