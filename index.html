@@ -155,7 +155,7 @@
   </div>
 
   <div class="card" id="tipCard">
-    <div class="head"><div class="lab">家庭與教養</div><div id="tipTag">親子天下</div></div>
+    <div class="head"><div class="lab">家庭與教養</div><div id="tipTag">教育部等公開資訊</div></div>
     <div id="famList"></div>
     <div id="tipSrc"></div>
   </div>
@@ -344,25 +344,27 @@ function famDaily(){
   return out;
 }
 function renderFam(){
-  const box = $('famList'), P = extra.parenting;
-  let items = [], src = '', tag = '每日小提醒';
-  if (P && P.items && P.items.length){ items = P.items.slice(0,5); src = '來源：' + (P.source||'') + (P.updated ? '　更新 ' + P.updated : ''); tag = P.source || tag; }
-  else if (tips.length){
-    const pool = famDaily(), pages = Math.max(1, Math.ceil(pool.length/5));
-    famPage = famPage % pages;
-    items = pool.slice(famPage*5, famPage*5+5).map(t=>({title:t.title}));
-    const s = pool[0] && pool[0].src; src = (s ? '來源：' + s + '　' : '') + (pages>1 ? (famPage+1) + '／' + pages : '');
+  const box = $('famList'), P = extra.parenting, M = extra.moe;
+  let pool = [];
+  if (P && P.items && P.items.length) pool = P.items.slice(0,15).map(x=>({title:x.title, src:P.source||''}));
+  else {
+    const m = (M && M.items) ? M.items.slice(0,10).map(x=>({title:x.title, src:'教育部'})) : [];
+    const k = tips.length ? famDaily().slice(0,10).map(x=>({title:x.title, src:x.src||'校內提供'})) : [];
+    for (let i=0;i<Math.max(m.length,k.length);i++){ if (m[i]) pool.push(m[i]); if (k[i]) pool.push(k[i]); }   // 交錯：教育部、校內、教育部、校內…
   }
-  $('tipTag').textContent = tag;
+  const pages = Math.max(1, Math.ceil(pool.length/5)); famPage = famPage % pages;
+  const items = pool.slice(famPage*5, famPage*5+5);
+  const srcs = []; items.forEach(x=>{ if (x.src && srcs.indexOf(x.src)<0) srcs.push(x.src); });
+  $('tipTag').textContent = '教育部等公開資訊';
   box.innerHTML = '';
-  if (!items.length){ const d=document.createElement('div'); d.className='ft'; d.style.color='var(--muted)'; d.textContent='尚無內容（請在 Sheet「新知」分頁新增）'; box.appendChild(d); }
+  if (!items.length){ const d=document.createElement('div'); d.className='ft'; d.style.color='var(--muted)'; d.textContent='資料更新中…'; box.appendChild(d); }
   items.forEach((x,i) => {
     const r=document.createElement('div'); r.className='fam';
     const n=document.createElement('span'); n.className='no'; n.textContent=String(i+1);
     const t=document.createElement('span'); t.className='ft'; t.textContent=x.title||'';
     r.appendChild(n); r.appendChild(t); box.appendChild(r);
   });
-  $('tipSrc').textContent = src;
+  $('tipSrc').textContent = items.length ? '來源：' + srcs.join('、') + (pages>1 ? '　' + (famPage+1) + '／' + pages : '') : '';
   if (!famStarted){ famStarted = true; setInterval(()=>{ famPage++; renderFam(); }, (cfg.tipSec>0?cfg.tipSec:22)*1000); }
 }
 let engStarted = false, eTimer, eIdx = -1, engPool = [], engKey = '';

@@ -63,6 +63,23 @@ function Get-LunchData($cfg) {
     }
     return [ordered]@{ date = $date; none = $false; kitchen = [string]$b.KitchenName; calorie = [string]$b.Calorie; dishes = $dishes }
 }
+function Get-MoeNews($cfg) {
+    # 教育部全球資訊網官方 RSS（即時新聞）：只取標題與連結，來源標示「教育部」
+    $url = 'https://www.edu.tw/Rss_News.aspx?n=9E7AC85F1954DDA8'
+    if ($cfg.moeNewsUrl) { $url = [string]$cfg.moeNewsUrl }
+    $n = 12; if ($cfg.moeNewsCount) { $n = [int]$cfg.moeNewsCount }
+    $ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
+    $xml = Get-TextUtf8 $url 30 $ua
+    $items = @()
+    foreach ($m in [regex]::Matches($xml, '(?s)<item>.*?<title><!\[CDATA\[(.*?)\]\]></title>.*?<link>(.*?)</link>')) {
+        $t = [System.Net.WebUtility]::HtmlDecode(($m.Groups[1].Value -replace '\s+', ' ')).Trim()
+        if ($t) { $items += [ordered]@{ title = $t; url = [System.Net.WebUtility]::HtmlDecode($m.Groups[2].Value) } }
+        if ($items.Count -ge $n) { break }
+    }
+    if ($items.Count -eq 0) { throw '教育部 RSS 沒有解析到項目' }
+    return [ordered]@{ source = '教育部'; updated = (Get-Date).ToString('MM/dd HH:mm'); items = $items }
+}
+
 function Get-ParentingData($cfg) {
     # 親子天下「家庭與教養」頻道：沒有公開 RSS，改讀頻道頁（伺服器端直接輸出標題）。只取標題與連結。
     $url = 'https://www.parenting.com.tw/category/11'
@@ -269,6 +286,13 @@ function Build-Data {
     } catch {
         Log ('在地環境讀取失敗，沿用上次：' + $_.Exception.Message)
         if ($old -and $old.env) { $ex['env'] = $old.env }
+    }
+    try {
+        $ex['moe'] = Get-MoeNews $cfg
+        Log ('教育部新聞：' + @($ex['moe'].items).Count + ' 則')
+    } catch {
+        Log ('教育部新聞讀取失敗，沿用上次：' + $_.Exception.Message)
+        if ($old -and $old.moe) { $ex['moe'] = $old.moe }
     }
     if ($cfg.parentingOn -eq $true) {
     try {
