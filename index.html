@@ -177,6 +177,7 @@
     <div class="srow"><label>每天出現幾句英文<small>1～100，從 Sheet 題庫每日隨機挑</small></label><input type="number" id="sEngDaily" min="1" max="100"></div>
     <div class="srow"><label>跑馬燈速度（像素／秒）<small>30～250，數字越大越快，預設 90</small></label><input type="number" id="sTick" min="30" max="250"></div>
     <div class="srow"><label>版面左右對調<small>勾選＝照片在右邊、資訊卡在左邊</small></label><input type="checkbox" id="sSwap"></div>
+    <div class="srow"><label>跑馬燈高度（像素）<small>40～84，預設 56，字體會跟著放大，底部位置不變</small></label><input type="number" id="sTickH" min="40" max="84"></div>
     <div class="srow"><label>顯示生活英文</label><input type="checkbox" id="sEngOn"></div>
     <div class="srow"><label>照片順序</label><select id="sOrder"><option value="new">新到舊</option><option value="shuffle">隨機</option></select></div>
     <div id="setInfo"></div>
@@ -250,6 +251,9 @@ function apply(){
   cfg = Object.assign({school:'同樂國小', sub:'', photoSec:9, sloganSec:14, tipSec:22, order:'new'}, S.config || {});
   Object.assign(cfg, userCfg());
   document.body.classList.toggle('swap', cfg.swap === true);
+  { const h = cfg.tickH > 0 ? Math.min(84, Math.max(40, cfg.tickH)) : 56, tk = $('ticker');
+    tk.style.height = h + 'px'; tk.style.top = (1062 - h) + 'px';
+    $('tickText').style.fontSize = Math.round(h*0.5) + 'px'; tk.querySelector('.tag').style.fontSize = Math.round(h*0.46) + 'px'; }
   $('schoolName').textContent = cfg.school; $('subTitle').textContent = cfg.sub || ''; document.title = cfg.school + ' 電子看板';
 
   // 照片：保留目前播放位置
@@ -443,7 +447,7 @@ let tickAnim = null, lastNotices = '';
 function buildTicker(){
   const list = notices.length ? notices : ['目前沒有公告'];
   const spd = cfg.tickSpeed > 0 ? cfg.tickSpeed : 90;
-  const key = JSON.stringify(list) + '|' + spd; if (key === lastNotices) return; lastNotices = key;   // 內容沒變就不重啟動畫
+  const key = JSON.stringify(list) + '|' + spd + '|' + (cfg.tickH||56); if (key === lastNotices) return; lastNotices = key;   // 內容沒變就不重啟動畫
   const el = $('tickText'); el.innerHTML='';
   list.forEach(t => { const s=document.createElement('span'); s.textContent='◆ '+t; el.appendChild(s); });
   const oneW0 = el.scrollWidth, wrapW = $('tickWrap').clientWidth || 1600;
@@ -478,7 +482,7 @@ addEventListener('keydown', e => {
   function fill(){
     $('sPhoto').value=cfg.photoSec||9; $('sSlogan').value=cfg.sloganSec||14;
     $('sEngSec').value=cfg.engSec>0?cfg.engSec:12; $('sEngDaily').value=cfg.engDaily>0?cfg.engDaily:10;
-    $('sTick').value=cfg.tickSpeed>0?cfg.tickSpeed:90; $('sSwap').checked = cfg.swap===true; $('sEngOn').checked = cfg.engOn!==false; $('sOrder').value=cfg.order||'new';
+    $('sTick').value=cfg.tickSpeed>0?cfg.tickSpeed:90; $('sTickH').value=cfg.tickH>0?cfg.tickH:56; $('sSwap').checked = cfg.swap===true; $('sEngOn').checked = cfg.engOn!==false; $('sOrder').value=cfg.order||'new';
     const S=window.SIGNAGE||{};
     $('setInfo').innerHTML = '資料時間：'+(S.generated||'—')+'<br>照片 '+photos.length+' 張　標語 '+slogans.length+' 則　英文題庫 '+english.length+' 句（今日 '+engPool.length+' 句）'+(english.length?'':'<br><b>※ 尚未讀到英文題庫：請確認 Apps Script 已部署新版本</b>');
     $('setMsg').textContent='';
@@ -489,7 +493,7 @@ addEventListener('keydown', e => {
   $('setMask').addEventListener('click',e=>{ if(e.target===$('setMask')) close(); });
   $('sSave').onclick=()=>{
     const u={ photoSec:num('sPhoto',9,3,120), sloganSec:num('sSlogan',14,5,120), engSec:num('sEngSec',12,5,60), engDaily:num('sEngDaily',10,1,100),
-              tickSpeed:num('sTick',90,30,250), swap:$('sSwap').checked, engOn:$('sEngOn').checked, order:$('sOrder').value };
+              tickSpeed:num('sTick',90,30,250), tickH:num('sTickH',56,40,84), swap:$('sSwap').checked, engOn:$('sEngOn').checked, order:$('sOrder').value };
     try{ localStorage.setItem(UKEY, JSON.stringify(u)); }catch(e){ $('setMsg').textContent='無法儲存（瀏覽器禁止）'; return; }
     engKey=''; apply(); buildTicker(); showPhoto(); nextSlogan(); nextEng();
     fill(); $('setMsg').textContent='已儲存並套用 ✓';
