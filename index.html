@@ -112,6 +112,10 @@
   .srow label{flex:1}.srow label small{display:block;font-size:16px;color:#7b8a96}
   .srow input[type=number],.srow select{width:150px;font-size:26px;padding:6px 10px;border:2px solid #d9c9a6;border-radius:10px;background:#fff;text-align:center}
   .srow input[type=checkbox]{width:34px;height:34px}
+  .cols{display:flex;gap:6px;align-items:center}
+  .cols input[type=color]{width:46px;height:40px;border:2px solid #d9c9a6;border-radius:8px;padding:0;background:#fff}
+  .mini{font-size:15px;padding:6px 8px;border:0;border-radius:8px;background:#e9dfc8;cursor:pointer}
+  #setEsc{font-size:17px;color:#7b8a96;font-weight:400}
   #setInfo{font-size:17px;color:#566673;margin:14px 0;line-height:1.7}
   .sbtns{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
   .sbtns button{font-size:24px;font-weight:700;padding:12px 24px;border-radius:14px;border:0;cursor:pointer;background:#e9dfc8;color:#23323f}
@@ -169,7 +173,7 @@
 
   <div id="gear" title="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
   <div id="setMask"><div id="setBox">
-    <h2>⚙ 看板設定<button id="setX">✕</button></h2>
+    <h2>⚙ 看板設定 <span id="setEsc">按 Esc 退出</span><button id="setX" title="關閉（Esc）">✕</button></h2>
     <div class="sub">只存在這台看板電腦，按「儲存並套用」立即生效</div>
     <div class="srow"><label>照片每張停留（秒）<small>3～120</small></label><input type="number" id="sPhoto" min="3" max="120"></div>
     <div class="srow"><label>標語換句（秒）<small>5～120</small></label><input type="number" id="sSlogan" min="5" max="120"></div>
@@ -178,6 +182,12 @@
     <div class="srow"><label>跑馬燈速度（像素／秒）<small>30～250，數字越大越快，預設 90</small></label><input type="number" id="sTick" min="30" max="250"></div>
     <div class="srow"><label>版面左右對調<small>勾選＝照片在右邊、資訊卡在左邊</small></label><input type="checkbox" id="sSwap"></div>
     <div class="srow"><label>跑馬燈高度（像素）<small>40～84，預設 56，字體會跟著放大，底部位置不變</small></label><input type="number" id="sTickH" min="40" max="84"></div>
+    <div class="srow"><label>跑馬燈寬度（像素）<small>800～1848，預設 1848（滿版），置中</small></label><input type="number" id="sTickW" min="800" max="1848"></div>
+    <div class="srow"><label>跑馬燈字體大小（像素）<small>16～72，留空＝依高度自動</small></label><input type="number" id="sTickFs" min="16" max="72"></div>
+    <div class="srow"><label>跑馬燈顏色<small>背景／文字／標籤；按「預設」回到原色</small></label>
+      <span class="cols"><input type="color" id="cTickBg" title="背景"><button type="button" class="mini" data-c="cTickBg">預設</button>
+      <input type="color" id="cTickFg" title="文字"><button type="button" class="mini" data-c="cTickFg">預設</button>
+      <input type="color" id="cTickTag" title="標籤"><button type="button" class="mini" data-c="cTickTag">預設</button></span></div>
     <div class="srow"><label>顯示生活英文</label><input type="checkbox" id="sEngOn"></div>
     <div class="srow"><label>照片順序</label><select id="sOrder"><option value="new">新到舊</option><option value="shuffle">隨機</option></select></div>
     <div id="setInfo"></div>
@@ -252,8 +262,13 @@ function apply(){
   Object.assign(cfg, userCfg());
   document.body.classList.toggle('swap', cfg.swap === true);
   { const h = cfg.tickH > 0 ? Math.min(84, Math.max(40, cfg.tickH)) : 56, tk = $('ticker');
+    const w = cfg.tickW > 0 ? Math.min(1848, Math.max(800, cfg.tickW)) : 1848;
     tk.style.height = h + 'px'; tk.style.top = (1062 - h) + 'px';
-    $('tickText').style.fontSize = Math.round(h*0.5) + 'px'; tk.querySelector('.tag').style.fontSize = Math.round(h*0.46) + 'px'; }
+    tk.style.left = Math.round((1920 - w)/2) + 'px'; tk.style.right = 'auto'; tk.style.width = w + 'px';
+    tk.style.background = cfg.tickBg || ''; tk.style.color = cfg.tickFg || '';
+    tk.querySelector('.tag').style.background = cfg.tickTagBg || '';
+    $('tickText').style.fontSize = (cfg.tickFs > 0 ? Math.min(72, Math.max(16, cfg.tickFs)) : Math.round(h*0.5)) + 'px';
+    tk.querySelector('.tag').style.fontSize = Math.round(h*0.46) + 'px'; }
   $('schoolName').textContent = cfg.school; $('subTitle').textContent = cfg.sub || ''; document.title = cfg.school + ' 電子看板';
 
   // 照片：保留目前播放位置
@@ -447,7 +462,7 @@ let tickAnim = null, lastNotices = '';
 function buildTicker(){
   const list = notices.length ? notices : ['目前沒有公告'];
   const spd = cfg.tickSpeed > 0 ? cfg.tickSpeed : 90;
-  const key = JSON.stringify(list) + '|' + spd + '|' + (cfg.tickH||56); if (key === lastNotices) return; lastNotices = key;   // 內容沒變就不重啟動畫
+  const key = JSON.stringify(list) + '|' + spd + '|' + (cfg.tickH||56) + '|' + (cfg.tickW||0) + '|' + (cfg.tickFs||0); if (key === lastNotices) return; lastNotices = key;   // 內容沒變就不重啟動畫
   const el = $('tickText'); el.innerHTML='';
   list.forEach(t => { const s=document.createElement('span'); s.textContent='◆ '+t; el.appendChild(s); });
   const oneW0 = el.scrollWidth, wrapW = $('tickWrap').clientWidth || 1600;
@@ -482,18 +497,23 @@ addEventListener('keydown', e => {
   function fill(){
     $('sPhoto').value=cfg.photoSec||9; $('sSlogan').value=cfg.sloganSec||14;
     $('sEngSec').value=cfg.engSec>0?cfg.engSec:12; $('sEngDaily').value=cfg.engDaily>0?cfg.engDaily:10;
-    $('sTick').value=cfg.tickSpeed>0?cfg.tickSpeed:90; $('sTickH').value=cfg.tickH>0?cfg.tickH:56; $('sSwap').checked = cfg.swap===true; $('sEngOn').checked = cfg.engOn!==false; $('sOrder').value=cfg.order||'new';
+    $('sTick').value=cfg.tickSpeed>0?cfg.tickSpeed:90; $('sTickH').value=cfg.tickH>0?cfg.tickH:56; $('sTickW').value=cfg.tickW>0?cfg.tickW:1848; $('sTickFs').value=cfg.tickFs>0?cfg.tickFs:'';
+    const tk=$('ticker'), cs=getComputedStyle, hex=c=>{ const m=c.match(/\d+(\.\d+)?/g)||[0,0,0]; return '#'+[0,1,2].map(i=>('0'+Math.round(+m[i]).toString(16)).slice(-2)).join(''); };
+    [['cTickBg',cfg.tickBg,'#2b4455'],['cTickFg',cfg.tickFg,'#ffffff'],['cTickTag',cfg.tickTagBg,hex(cs(tk.querySelector('.tag')).backgroundColor)]].forEach(a=>{ const el=$(a[0]); el.value=a[1]||a[2]; el.dataset.set=a[1]?'1':'0'; }); $('sSwap').checked = cfg.swap===true; $('sEngOn').checked = cfg.engOn!==false; $('sOrder').value=cfg.order||'new';
     const S=window.SIGNAGE||{};
     $('setInfo').innerHTML = '資料時間：'+(S.generated||'—')+'<br>照片 '+photos.length+' 張　標語 '+slogans.length+' 則　英文題庫 '+english.length+' 句（今日 '+engPool.length+' 句）'+(english.length?'':'<br><b>※ 尚未讀到英文題庫：請確認 Apps Script 已部署新版本</b>');
     $('setMsg').textContent='';
   }
   function open(){ fill(); $('setMask').classList.add('on'); }
   function close(){ $('setMask').classList.remove('on'); }
+  ['cTickBg','cTickFg','cTickTag'].forEach(id=>$(id).addEventListener('input',()=>{ $(id).dataset.set='1'; }));
+  document.querySelectorAll('.mini').forEach(b=>b.onclick=()=>{ const el=$(b.dataset.c); el.dataset.set='0'; const d={cTickBg:'#2b4455',cTickFg:'#ffffff',cTickTag:'#f2a33a'}; el.value=d[b.dataset.c]; });
   $('gear').onclick=open; $('setX').onclick=close;
   $('setMask').addEventListener('click',e=>{ if(e.target===$('setMask')) close(); });
   $('sSave').onclick=()=>{
     const u={ photoSec:num('sPhoto',9,3,120), sloganSec:num('sSlogan',14,5,120), engSec:num('sEngSec',12,5,60), engDaily:num('sEngDaily',10,1,100),
-              tickSpeed:num('sTick',90,30,250), tickH:num('sTickH',56,40,84), swap:$('sSwap').checked, engOn:$('sEngOn').checked, order:$('sOrder').value };
+              tickSpeed:num('sTick',90,30,250), tickW:num('sTickW',1848,800,1848), tickFs:(parseInt($('sTickFs').value,10)>0?num('sTickFs',28,16,72):0),
+              tickBg:$('cTickBg').dataset.set==='1'?$('cTickBg').value:'', tickFg:$('cTickFg').dataset.set==='1'?$('cTickFg').value:'', tickTagBg:$('cTickTag').dataset.set==='1'?$('cTickTag').value:'', tickH:num('sTickH',56,40,84), swap:$('sSwap').checked, engOn:$('sEngOn').checked, order:$('sOrder').value };
     try{ localStorage.setItem(UKEY, JSON.stringify(u)); }catch(e){ $('setMsg').textContent='無法儲存（瀏覽器禁止）'; return; }
     engKey=''; apply(); buildTicker(); showPhoto(); nextSlogan(); nextEng();
     fill(); $('setMsg').textContent='已儲存並套用 ✓';
